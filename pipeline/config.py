@@ -15,9 +15,9 @@ YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET", "")
 YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN", "")
 
 # --- Models (override without touching code) ------------------------------
-TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
-IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
-TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "")
+IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "")
+TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "")
 TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Puck")
 
 # --- Channel ---------------------------------------------------------------

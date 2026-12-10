@@ -10,9 +10,11 @@ API = "https://www.googleapis.com/youtube/v3"
 
 
 def _get(path: str, **params) -> dict:
-    params["key"] = config.YOUTUBE_API_KEY
-    r = requests.get(f"{API}/{path}", params=params, timeout=60)
-    r.raise_for_status()
+    # Key in a header (not the URL) so it can never appear in public logs.
+    r = requests.get(f"{API}/{path}", params=params, timeout=60,
+                     headers={"x-goog-api-key": config.YOUTUBE_API_KEY})
+    if r.status_code != 200:
+        raise RuntimeError(f"YouTube API {path} error {r.status_code}: {r.text[:300]}")
     return r.json()
 
 

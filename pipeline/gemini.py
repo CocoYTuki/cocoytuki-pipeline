@@ -1,28 +1,100 @@
-"""Tiny REST client for the Gemini API (text, JSON, image and speech)."""
+"""Tiny REST client for the Gemini API (text, JSON, image and speech).
+
+Model names change often, so the client asks the API which models exist and
+picks the best available one for each task (unless a model is forced via env).
+The API key travels in a header, never in the URL, so it can't leak into logs.
+"""
 import base64
 import json
+import re
 import time
 
 import requests
 
 from . import config
 
-BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+ROOT = "https://generativelanguage.googleapis.com/v1beta"
+_available: list[str] | None = None
+_chosen: dict[str, str] = {}
 
 
-def _call(model: str, body: dict, retries: int = 4) -> dict:
+def _headers() -> dict:
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set")
-    url = f"{BASE}/{model}:generateContent"
+    return {"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"}
+
+
+def _models() -> list[str]:
+    """Names of models that support generateContent, e.g. 'gemini-3.6-flash'."""
+    global _available
+    if _available is None:
+        names, token = [], None
+        while True:
+            r = requests.get(f"{ROOT}/models", headers=_headers(),
+                             params={"pageSize": 1000, **({"pageToken": token} if token else {})}, timeout=60)
+            r.raise_for_status()
+            data = r.json()
+            for m in data.get("models", []):
+                if "generateContent" in m.get("supportedGenerationMethods", []):
+                    names.append(m["name"].split("/", 1)[1])
+            token = data.get("nextPageToken")
+            if not token:
+                break
+        _available = names
+        print(f"[gemini] {len(names)} models available")
+    return _available
+
+
+def _version(name: str) -> float:
+    m = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+    return float(m.group(1)) if m else 0.0
+
+
+def _rank(kind: str) -> list[str]:
+    """Candidate models for a task, best first."""
+    forced = {"text": config.TEXT_MODEL, "image": config.IMAGE_MODEL, "tts": config.TTS_MODEL}[kind]
+    names = _models()
+    if kind == "text":
+        pool = [n for n in names if n.startswith("gemini-") and not re.search(
+            r"image|tts|live|audio|embed|transcribe|robotics|omni|translate|vision|exp|thinking", n)]
+        # Prefer stable "flash" models (fast + cheap), newest first; avoid pro (cost) unless nothing else.
+        pool.sort(key=lambda n: ("flash" in n, "lite" not in n, "preview" not in n, _version(n)), reverse=True)
+    elif kind == "image":
+        pool = [n for n in names if "image" in n]
+        pool.sort(key=lambda n: ("lite" not in n, "pro" not in n, "preview" not in n, _version(n)), reverse=True)
+    else:
+        pool = [n for n in names if "tts" in n]
+        pool.sort(key=lambda n: ("flash" in n, "lite" not in n, "preview" not in n, _version(n)), reverse=True)
+    out = [forced] if forced else []
+    return out + [n for n in pool if n != forced]
+
+
+def _post(model: str, body: dict, retries: int = 4) -> requests.Response:
+    url = f"{ROOT}/models/{model}:generateContent"
     for attempt in range(retries):
-        r = requests.post(url, params={"key": config.GEMINI_API_KEY}, json=body, timeout=180)
-        if r.status_code == 200:
-            return r.json()
+        r = requests.post(url, headers=_headers(), json=body, timeout=240)
         if r.status_code in (429, 500, 503) and attempt < retries - 1:
             time.sleep(15 * (attempt + 1))
             continue
-        raise RuntimeError(f"Gemini {model} error {r.status_code}: {r.text[:500]}")
-    raise RuntimeError("unreachable")
+        return r
+    return r
+
+
+def _call(kind: str, body: dict) -> dict:
+    candidates = [_chosen[kind]] if kind in _chosen else _rank(kind)[:6]
+    errors = []
+    for model in candidates:
+        r = _post(model, body)
+        if r.status_code == 200:
+            if kind not in _chosen:
+                _chosen[kind] = model
+                print(f"[gemini] using {model} for {kind}")
+            return r.json()
+        errors.append(f"{model}: {r.status_code} {r.text[:200]}")
+        # Model missing, not allowed on this key/tier, or not supporting this modality: try the next one.
+        if r.status_code not in (400, 403, 404):
+            break
+    raise RuntimeError(f"Gemini {kind} failed: " + " | ".join(errors))
 
 
 def _parts(resp: dict) -> list:
@@ -36,8 +108,8 @@ def text(prompt: str, json_mode: bool = False, temperature: float = 0.9) -> str:
     cfg = {"temperature": temperature}
     if json_mode:
         cfg["responseMimeType"] = "application/json"
-    resp = _call(config.TEXT_MODEL, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
-    return "".join(p.get("text", "") for p in _parts(resp))
+    resp = _call("text", {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
+    return "".join(p.get("text", "") for p in _parts(resp) if not p.get("thought"))
 
 
 def json_call(prompt: str, temperature: float = 0.9) -> dict:
@@ -53,7 +125,7 @@ def image(prompt: str, reference_png: bytes | None = None) -> bytes:
         parts.append({"inlineData": {"mimeType": "image/png", "data": base64.b64encode(reference_png).decode()}})
     parts.append({"text": prompt})
     body = {"contents": [{"parts": parts}], "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}}
-    resp = _call(config.IMAGE_MODEL, body)
+    resp = _call("image", body)
     for p in _parts(resp):
         data = p.get("inlineData") or p.get("inline_data")
         if data and data.get("data"):
@@ -70,7 +142,7 @@ def speech(script: str, voice: str | None = None) -> bytes:
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or config.TTS_VOICE}}},
         },
     }
-    resp = _call(config.TTS_MODEL, body)
+    resp = _call("tts", body)
     for p in _parts(resp):
         data = p.get("inlineData") or p.get("inline_data")
         if data and data.get("data"):
