@@ -70,10 +70,10 @@ def _rank(kind: str) -> list[str]:
     return out + [n for n in pool if n != forced]
 
 
-def _post(model: str, body: dict, retries: int = 3) -> requests.Response:
+def _post(model: str, body: dict, retries: int = 3, timeout: int = 240) -> requests.Response:
     url = f"{ROOT}/models/{model}:generateContent"
     for attempt in range(retries):
-        r = requests.post(url, headers=_headers(), json=body, timeout=240)
+        r = requests.post(url, headers=_headers(), json=body, timeout=timeout)
         if r.status_code == 429 and "quota" in r.text.lower():
             return r  # no quota on this key/tier: waiting won't help
         if r.status_code in (429, 500, 503) and attempt < retries - 1:
@@ -88,8 +88,13 @@ def _call(kind: str, body: dict) -> dict:
         raise RuntimeError(f"Gemini {kind} unavailable: {_dead[kind]}")
     candidates = [_chosen[kind]] if kind in _chosen else _rank(kind)[:6]
     errors = []
+    timeout = 120 if kind == "text" else 240
     for model in candidates:
-        r = _post(model, body)
+        try:
+            r = _post(model, body, timeout=timeout)
+        except requests.RequestException as e:  # timeout / connection drop: try the next model
+            errors.append(f"{model}: {type(e).__name__}")
+            continue
         if r.status_code == 200:
             if kind not in _chosen:
                 _chosen[kind] = model
