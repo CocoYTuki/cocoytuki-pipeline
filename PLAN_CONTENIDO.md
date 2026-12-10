@@ -22,6 +22,9 @@ revisan la lista de videos del canal en YouTube Studio; no anotan nada aquí.
 - Nada que cobre dinero. Nunca activar facturación ni prepago.
 - Cada canción en un tema distinto (para cumplir la política de contenido auténtico de YouTube).
 - Recopilaciones: orden distinto cada semana, empezando por la canción más nueva.
+- Una recopilación de 12+ min pesa más de 100 MB: NO se guarda en la PC (el límite de copia es 25 MB, y esto reemplaza la instrucción de guardarla).
+  Se sube directo desde el contenedor a YouTube en partes de 3.6 MB (unas 30-45 partes). Anota en la notificación el orden de canciones usado.
+- Jefferson publica él mismo desde Studio. Si un video ya está Público, no lo toques.
 
 ## Lista de canciones (en orden)
 1. Los Opuestos (arriba/abajo, grande/pequeño, lento/rápido, día/noche). PUBLICADA EN PRIVADO 10-dic-2026.
