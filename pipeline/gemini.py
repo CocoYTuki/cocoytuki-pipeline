@@ -16,6 +16,7 @@ from . import config
 ROOT = "https://generativelanguage.googleapis.com/v1beta"
 _available: list[str] | None = None
 _chosen: dict[str, str] = {}
+_dead: dict[str, str] = {}  # task kind -> reason it is unavailable for this key
 
 
 def _headers() -> dict:
@@ -73,6 +74,8 @@ def _post(model: str, body: dict, retries: int = 3) -> requests.Response:
     url = f"{ROOT}/models/{model}:generateContent"
     for attempt in range(retries):
         r = requests.post(url, headers=_headers(), json=body, timeout=240)
+        if r.status_code == 429 and "quota" in r.text.lower():
+            return r  # no quota on this key/tier: waiting won't help
         if r.status_code in (429, 500, 503) and attempt < retries - 1:
             time.sleep(10 * (attempt + 1))
             continue
@@ -81,6 +84,8 @@ def _post(model: str, body: dict, retries: int = 3) -> requests.Response:
 
 
 def _call(kind: str, body: dict) -> dict:
+    if kind in _dead:
+        raise RuntimeError(f"Gemini {kind} unavailable: {_dead[kind]}")
     candidates = [_chosen[kind]] if kind in _chosen else _rank(kind)[:6]
     errors = []
     for model in candidates:
@@ -95,7 +100,10 @@ def _call(kind: str, body: dict) -> dict:
         # even after retries: try the next model instead of failing the whole run.
         if r.status_code not in (400, 403, 404, 429, 500, 503):
             break
-    raise RuntimeError(f"Gemini {kind} failed: " + " | ".join(errors))
+    if errors and all(" 429 " in e and "quota" in e.lower() for e in errors):
+        _dead[kind] = "sin cuota en esta clave (activa la facturacion/creditos en AI Studio)"
+        print(f"[gemini] {kind}: {_dead[kind]}")
+    raise RuntimeError(f"Gemini {kind} failed: " + " | ".join(e[:160] for e in errors))
 
 
 def _parts(resp: dict) -> list:

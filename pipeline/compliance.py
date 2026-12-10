@@ -34,7 +34,7 @@ def run(plan: dict, video_path: str, used_placeholders: bool) -> dict:
     if caps > 0.5:
         warnings.append("Título con demasiadas mayúsculas")
     if used_placeholders:
-        warnings.append("Se usaron imágenes de reemplazo: revisa el video antes de publicarlo")
+        blocking.append("Se usaron imágenes de reemplazo (sin ilustraciones reales): no se sube para proteger la monetización")
 
     try:
         ai = gemini.json_call(REVIEW_PROMPT.format(plan=json.dumps(plan, ensure_ascii=False)), temperature=0.2)
