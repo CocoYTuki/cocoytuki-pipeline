@@ -33,34 +33,9 @@ def _fit(png: bytes, w: int, h: int) -> Image.Image:
     return img.crop((left, top, left + w, top + h))
 
 
-STYLE = ("cute 2D cartoon for toddlers, children's picture book illustration, soft outlines, "
-         "bright cheerful colors, simple background, no text, no letters, no watermark")
-_last_free = 0.0
-
-
-def _free_image(prompt: str, w: int, h: int, seed: int) -> bytes:
-    """Free fallback (Pollinations, no key). Anonymous tier allows ~1 request / 15 s."""
-    global _last_free
-    wait = 16 - (time.time() - _last_free)
-    if wait > 0:
-        time.sleep(wait)
-    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(f"{prompt}. {STYLE}")
-    params = {"width": w, "height": h, "seed": seed, "nologo": "true", "model": "flux", "safe": "true"}
-    for attempt in range(3):
-        _last_free = time.time()
-        r = requests.get(url, params=params, timeout=180)
-        if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
-            return r.content
-        time.sleep(20)
-    raise RuntimeError(f"free image service error {r.status_code}")
-
-
 def _image(prompt: str, ref: bytes | None, w: int, h: int, seed: int) -> Image.Image:
-    try:
-        return _fit(gemini.image(prompt, ref), w, h)
-    except Exception as e:  # noqa: BLE001
-        print(f"[media] gemini image unavailable ({str(e)[:120]}); using free generator")
-        return _fit(_free_image(prompt, w, h, seed), w, h)
+    """Only Google Nano Banana (Gemini image). No third-party generators, ever."""
+    return _fit(gemini.image(prompt, ref), w, h)
 
 
 def _placeholder(text: str, w: int, h: int, i: int = 0) -> Image.Image:
