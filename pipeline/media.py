@@ -1,6 +1,13 @@
 """Stage 3 — media: character sheet, scene images, thumbnail, voice and music."""
+import asyncio
 import io
+import random
+import subprocess
+import time
+import urllib.parse
 import wave
+
+import requests
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,6 +31,36 @@ def _fit(png: bytes, w: int, h: int) -> Image.Image:
     img = img.resize((int(img.width * scale) + 1, int(img.height * scale) + 1))
     left, top = (img.width - w) // 2, (img.height - h) // 2
     return img.crop((left, top, left + w, top + h))
+
+
+STYLE = ("cute 2D cartoon for toddlers, children's picture book illustration, soft outlines, "
+         "bright cheerful colors, simple background, no text, no letters, no watermark")
+_last_free = 0.0
+
+
+def _free_image(prompt: str, w: int, h: int, seed: int) -> bytes:
+    """Free fallback (Pollinations, no key). Anonymous tier allows ~1 request / 15 s."""
+    global _last_free
+    wait = 16 - (time.time() - _last_free)
+    if wait > 0:
+        time.sleep(wait)
+    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(f"{prompt}. {STYLE}")
+    params = {"width": w, "height": h, "seed": seed, "nologo": "true", "model": "flux", "safe": "true"}
+    for attempt in range(3):
+        _last_free = time.time()
+        r = requests.get(url, params=params, timeout=180)
+        if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
+            return r.content
+        time.sleep(20)
+    raise RuntimeError(f"free image service error {r.status_code}")
+
+
+def _image(prompt: str, ref: bytes | None, w: int, h: int, seed: int) -> Image.Image:
+    try:
+        return _fit(gemini.image(prompt, ref), w, h)
+    except Exception as e:  # noqa: BLE001
+        print(f"[media] gemini image unavailable ({str(e)[:120]}); using free generator")
+        return _fit(_free_image(prompt, w, h, seed), w, h)
 
 
 def _placeholder(text: str, w: int, h: int, i: int = 0) -> Image.Image:
@@ -54,12 +91,13 @@ def character_sheet() -> bytes | None:
 
 def images(plan: dict) -> tuple[list[str], str, bool]:
     ref = character_sheet()
+    seed = random.Random(plan["topic"]).randint(1, 10**6)  # same seed per video = more consistent look
     paths, fallback = [], False
     for i, scene in enumerate(plan["scenes"]):
         prompt = (f"Use exactly these two characters from the reference image. {config.CHARACTERS} "
                   f"Scene: {scene['image_prompt']}. Wide 16:9 composition, no text, no letters.")
         try:
-            img = _fit(gemini.image(prompt, ref), config.WIDTH, config.HEIGHT)
+            img = _image(prompt, ref, config.WIDTH, config.HEIGHT, seed)
         except Exception as e:  # noqa: BLE001
             print(f"[media] scene {i} image failed ({e}); using placeholder")
             img, fallback = _placeholder(scene["caption"], config.WIDTH, config.HEIGHT, i), True
@@ -68,8 +106,8 @@ def images(plan: dict) -> tuple[list[str], str, bool]:
         paths.append(str(p))
 
     try:
-        thumb = _fit(gemini.image(f"{config.CHARACTERS} {plan['thumbnail_prompt']} Very bold colors, "
-                                  "big happy expressions, 16:9, no text.", ref), 1280, 720)
+        thumb = _image(f"{config.CHARACTERS} {plan['thumbnail_prompt']} Very bold colors, "
+                       "big happy expressions, 16:9, no text.", ref, 1280, 720, seed)
     except Exception as e:  # noqa: BLE001
         print(f"[media] thumbnail failed ({e}); using placeholder")
         thumb, fallback = _placeholder(plan["thumbnail_text"], 1280, 720), True
@@ -87,8 +125,12 @@ def voice(plan: dict) -> tuple[str, float]:
         "con ritmo marcado y pausas al final de cada verso:\n\n"
         f"{plan['narration_intro']}\n\n{plan['lyrics']}"
     )
-    pcm = gemini.speech(script)
     path = config.OUT / "voice.wav"
+    try:
+        pcm = gemini.speech(script)
+    except Exception as e:  # noqa: BLE001
+        print(f"[media] gemini voice unavailable ({str(e)[:120]}); using free voice")
+        return _free_voice(f"{plan['narration_intro']}\n\n{plan['lyrics']}", path)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -103,3 +145,18 @@ def backing(plan: dict, seconds: float) -> str:
     path = config.OUT / "music.wav"
     music.generate(str(path), seconds, plan.get("tempo_bpm", 100), seed=plan["topic"])
     return str(path)
+
+
+def _free_voice(text: str, path) -> tuple[str, float]:
+    """Free fallback: Microsoft Edge neural voices (edge-tts, no key)."""
+    import edge_tts  # noqa: PLC0415
+
+    mp3 = config.OUT / "voice.mp3"
+    comm = edge_tts.Communicate(text, config.FREE_VOICE, rate="-5%", pitch="+15Hz")
+    asyncio.run(comm.save(str(mp3)))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ac", "1", "-ar", "24000",
+                    "-sample_fmt", "s16", str(path)], check=True)
+    with wave.open(str(path)) as w:
+        seconds = w.getnframes() / w.getframerate()
+    print(f"[media] voice (free) {seconds:.1f}s")
+    return str(path), seconds

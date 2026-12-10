@@ -19,6 +19,7 @@ TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "")
 IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "")
 TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Puck")
+FREE_VOICE = os.getenv("FREE_TTS_VOICE", "es-MX-DaliaNeural")
 
 # --- Channel ---------------------------------------------------------------
 CHANNEL_NAME = "Coco y Tuki"
