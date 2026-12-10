@@ -69,12 +69,12 @@ def _rank(kind: str) -> list[str]:
     return out + [n for n in pool if n != forced]
 
 
-def _post(model: str, body: dict, retries: int = 4) -> requests.Response:
+def _post(model: str, body: dict, retries: int = 3) -> requests.Response:
     url = f"{ROOT}/models/{model}:generateContent"
     for attempt in range(retries):
         r = requests.post(url, headers=_headers(), json=body, timeout=240)
         if r.status_code in (429, 500, 503) and attempt < retries - 1:
-            time.sleep(15 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))
             continue
         return r
     return r
@@ -91,8 +91,9 @@ def _call(kind: str, body: dict) -> dict:
                 print(f"[gemini] using {model} for {kind}")
             return r.json()
         errors.append(f"{model}: {r.status_code} {r.text[:200]}")
-        # Model missing, not allowed on this key/tier, or not supporting this modality: try the next one.
-        if r.status_code not in (400, 403, 404):
+        # Model missing, not allowed on this key/tier, unsupported modality, or overloaded
+        # even after retries: try the next model instead of failing the whole run.
+        if r.status_code not in (400, 403, 404, 429, 500, 503):
             break
     raise RuntimeError(f"Gemini {kind} failed: " + " | ".join(errors))
 
