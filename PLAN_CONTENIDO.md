@@ -17,14 +17,35 @@ revisan la lista de videos del canal en YouTube Studio; no anotan nada aquí.
   para niños se descarta y se regenera.
 - El audio propio de los clips se quita; suena solo la canción.
 - Todo se sube como PRIVADO y marcado como contenido creado para niños. Jefferson aprueba antes de publicar.
-- Créditos: Flow tiene 1.000 al mes (AI Pro). Una canción usa unos 192 (8 clips Omni Flash 720p).
-  Si quedan menos de 200, no se generan clips y se avisa.
+- Créditos: ver la sección "Presupuesto de créditos" (manda sobre cualquier otra instrucción).
 - Nada que cobre dinero. Nunca activar facturación ni prepago.
 - Cada canción en un tema distinto (para cumplir la política de contenido auténtico de YouTube).
 - Recopilaciones: orden distinto cada semana, empezando por la canción más nueva.
 - Una recopilación de 12+ min pesa más de 100 MB: NO se guarda en la PC (el límite de copia es 25 MB, y esto reemplaza la instrucción de guardarla).
   Se sube directo desde el contenedor a YouTube en partes de 3.6 MB (unas 30-45 partes). Anota en la notificación el orden de canciones usado.
 - Jefferson publica él mismo desde Studio. Si un video ya está Público, no lo toques.
+
+## Presupuesto de créditos (cuenta estudiantil AI Pro, la única que se usa)
+ESTAS REGLAS MANDAN sobre las instrucciones de la tarea programada si dicen otra cosa.
+- 1.000 créditos por ciclo. El ciclo se renueva el día 17 de cada mes (08:17 UTC). Pregúntale al agente de Flow
+  "¿cuántos créditos me quedan y cuándo se renuevan?" al empezar cada tarea.
+- Cada canción usa 8 clips mezclando modelos (unos 122 créditos):
+  * 3 clips con Coco Y Tuki juntos (gancho, baile de coro, despedida) -> Omni 1.2 Flash 720p (24 c/u = 72).
+  * 5 clips de conceptos con UN solo personaje (Coco o Tuki, alternando) -> Veo 3.1 Lite 720p (10 c/u = 50).
+    Veo Lite solo acepta un personaje de referencia; si una escena necesita a los dos, usa Omni.
+  * Reserva unos 40 créditos por canción para regenerar clips malos. Cuenta ~160 por canción.
+- Nunca empieces una canción con menos de 160 créditos. Avisa y espera la renovación.
+- Créditos que sobran al final del ciclo se pierden: si la renovación es en 3 días o menos y quedan 160 o más,
+  la tarea de ese día hace además una canción extra (después de su tarea normal).
+- Shorts y recopilaciones no gastan créditos.
+
+## Reparto esperado
+- Hasta tener 7 canciones (lo que hace falta para 12 min): canción los lunes Y los viernes.
+  * 11-dic (vie) y 14-dic (lun): canciones 2 y 3. 16-dic (mié): Short + canción extra (créditos por vencer).
+  * Ciclo 17-dic a 16-ene: 18-dic, 21-dic, 25-dic y 28-dic -> se llega a 7-8 canciones.
+  * Primera recopilación: viernes 1-ene-2027.
+- Desde ahí, cada ciclo: ~4-5 canciones de lunes (~700 créditos) + 1-2 extra con el sobrante al final del ciclo,
+  4 Shorts (miércoles) y 4 recopilaciones (viernes), cada una con orden y selección distinta.
 
 ## Lista de canciones (en orden)
 1. Los Opuestos (arriba/abajo, grande/pequeño, lento/rápido, día/noche). PUBLICADA EN PRIVADO 10-dic-2026.
