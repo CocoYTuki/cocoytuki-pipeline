@@ -1,0 +1,146 @@
+[
+ {
+  "t": 0.0,
+  "clip": "e1",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 9.01,
+  "clip": "e7",
+  "desde": 0.0,
+  "hasta": 6.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 15.01,
+  "clip": "e1",
+  "desde": 3.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": true
+ },
+ {
+  "t": 20.81,
+  "clip": "e2",
+  "desde": 1.5,
+  "hasta": 6.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 25.0,
+  "clip": "e3",
+  "desde": 3.0,
+  "hasta": 7.2,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 29.19,
+  "clip": "e7",
+  "desde": 2.0,
+  "hasta": 8.0,
+  "espejo": true,
+  "acercar": false
+ },
+ {
+  "t": 35.19,
+  "clip": "e1",
+  "desde": 1.0,
+  "hasta": 5.8,
+  "espejo": true,
+  "acercar": true
+ },
+ {
+  "t": 40.01,
+  "clip": "e4",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 47.86,
+  "clip": "e7",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": true
+ },
+ {
+  "t": 55.86,
+  "clip": "e1",
+  "desde": 0.5,
+  "hasta": 7.7,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 63.11,
+  "clip": "e5",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 72.21,
+  "clip": "e7",
+  "desde": 1.0,
+  "hasta": 8.0,
+  "espejo": true,
+  "acercar": true
+ },
+ {
+  "t": 79.21,
+  "clip": "e3",
+  "desde": 0.0,
+  "hasta": 3.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 82.21,
+  "clip": "e1",
+  "desde": 4.2,
+  "hasta": 8.0,
+  "espejo": true,
+  "acercar": false
+ },
+ {
+  "t": 85.98,
+  "clip": "e6",
+  "desde": 0.5,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 92.88,
+  "clip": "e7",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ },
+ {
+  "t": 100.88,
+  "clip": "e1",
+  "desde": 4.5,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": true
+ },
+ {
+  "t": 104.19,
+  "clip": "e8",
+  "desde": 0.0,
+  "hasta": 8.0,
+  "espejo": false,
+  "acercar": false
+ }
+]
