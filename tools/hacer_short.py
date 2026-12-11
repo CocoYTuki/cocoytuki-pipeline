@@ -11,7 +11,7 @@ def main(src, start, dur, out):
     dur = min(float(dur), 59.0)
     f = ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,"
          "crop=1080:1920,boxblur=30:2,eq=brightness=-0.05[bg];"
-         "[b]scale=1080:-2:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,"
+         "[b]scale=1620:-2:flags=lanczos,crop=1080:ih[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,"
          f"fade=t=out:st={dur-0.6:.2f}:d=0.6,format=yuv420p[v];"
          f"[0:a]afade=t=in:d=0.3,afade=t=out:st={dur-1:.2f}:d=1[au]")
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-t", str(dur), "-i", src,
