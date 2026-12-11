@@ -47,6 +47,17 @@ ESTAS REGLAS MANDAN sobre las instrucciones de la tarea programada si dicen otra
 - Desde ahí, cada ciclo: ~4-5 canciones de lunes (~700 créditos) + 1-2 extra con el sobrante al final del ciclo,
   4 Shorts (miércoles) y 4 recopilaciones (viernes), cada una con orden y selección distinta.
 
+## Optimización de cada video (para que gane vistas) — hacer SIEMPRE al subir
+- Título: empieza con lo que buscan los papás: "Canción de <tema> para Niños 🐒🦜 <conceptos> | Coco y Tuki".
+- Descripción: 1ª línea con palabras clave, para quién es (2-6 años, preescolar, kinder), capítulos 0:00..., coro de la letra, invitación a suscribirse, 4-5 hashtags.
+- Mostrar configuración avanzada: Etiquetas (10-12 de búsqueda: "canción de <tema>", "<tema> para niños", "canciones infantiles", "canciones para niños", "música infantil", "canciones educativas", "canciones infantiles en español", "preescolar", "coco y tuki"...), Idioma del video = Español (Latinoamérica), Categoría = Educación.
+- Playlist: agrega el video a "Canciones Infantiles de Coco y Tuki 🐒🦜 Aprende Jugando" (Shorts no).
+- Subtítulos: en Subtítulos > Español, edita y reemplaza el texto por la letra exacta (YouTube la sincroniza sola) y Publicar.
+- Traducciones de título y descripción: Inglés y Portugués (Brasil) en Subtítulos > Agregar idioma > columna Título y descripción.
+- Miniatura personalizada: hacer una 1280x720 (personajes grandes + título corto en amarillo con borde, fuente Poppins Bold) con Pillow.
+  Se sube solo cuando el canal esté verificado por teléfono; si sale "Verifica tu número", no subas y menciónalo en la notificación.
+- Short: tools/hacer_short.py ya acerca el video al 150% para que los personajes se vean grandes.
+
 ## Lista de canciones (en orden)
 1. Los Opuestos (arriba/abajo, grande/pequeño, lento/rápido, día/noche). PUBLICADA EN PRIVADO 10-dic-2026.
 2. Los Colores de la Selva (rojo, amarillo, azul, verde, naranja: frutas, flores y animales).
